@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "allow": [
+      "WebSearch",
+      "WebFetch(domain:www.data.go.kr)",
+      "Bash(python -X utf8 -c ' *)",
+      "Bash(python -X utf8 build_subway_graph.py)",
+      "Bash(python -c \"import PIL; print\\(PIL.__version__\\)\")",
+      "Bash(pip install *)",
+      "Bash(python make_icons.py)",
+      "Bash(node --check subway-proxy-server.js)",
+      "Bash(python -X utf8 build_geojson.py)",
+      "Bash(python -X utf8 -c \"import json; d=json.load\\(open\\('geo/lines.geojson',encoding='utf-8'\\)\\); print\\('sample line feature:', json.dumps\\(d['features'][0]['properties'], ensure_ascii=False\\)\\)\")",
+      "Bash(python -X utf8 build_dist.py)"
+    ]
+  }
+}

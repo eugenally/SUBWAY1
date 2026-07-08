@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>다음열차 · 지하철 경로 대시보드</title>
+
+<!-- PWA / 모바일 설치 -->
+<meta name="theme-color" content="#0a0c0f">
+<meta name="description" content="수도권 지하철 최단 경로, 급행 안내, 실시간 출발 정보">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<!-- iOS 홈 화면 추가 지원 -->
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="다음열차">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800;900&family=Noto+Sans+KR:wght@400;500;600;700;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="css/variables.css">
+<link rel="stylesheet" href="css/layout.css">
+<link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+
+<div class="app">
+
+  <header>
+    <div class="brand">
+      <div class="mark"></div>
+      <h1>다음열차</h1>
+      <span class="tag">가장 빠른 지하철 경로를 실시간으로</span>
+    </div>
+    <div class="header-right">
+      <div class="gps"><span class="dot"></span> 현재 위치 <b id="gpsStation">확인 중...</b><span class="dist mono" id="gpsDistance" style="color:var(--text-faint);"></span></div>
+      <div class="clock mono" id="clock">00:00:00</div>
+    </div>
+  </header>
+
+  <div class="finder">
+    <div class="field">
+      <label for="origin">출발역</label>
+      <input type="text" id="origin" placeholder="역 이름 검색" enterkeyhint="search">
+    </div>
+    <button type="button" class="swap-icon" id="swapBtn" title="출발/도착 바꾸기" aria-label="출발역과 도착역 바꾸기">⇄</button>
+    <div class="field">
+      <label for="destination">도착역</label>
+      <input type="text" id="destination" placeholder="역 이름 검색" enterkeyhint="search">
+    </div>
+    <button class="go-btn" id="searchBtn">빠른 길찾기</button>
+
+    <div class="favorites" id="favorites"></div>
+  </div>
+
+  <div class="grid">
+
+    <div class="card" id="routeCard">
+      <h2>경로 안내</h2>
+      <div id="routeArea">
+        <div class="route-empty">
+          <div class="big">🚇</div>
+          <div>목적지를 선택하면 최적 경로를 보여드려요</div>
+          <div style="font-size:12px;">환승 횟수와 예상 소요 시간을 함께 계산합니다</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col">
+
+      <div class="card" id="departCard">
+        <div class="card-head">
+          <h2 id="departTitle">출발역 실시간 출발 정보</h2>
+          <div class="depart-key">
+            <span class="train-badge exp">급행</span><span class="train-badge local">일반</span>
+          </div>
+        </div>
+        <div class="depart-station" id="departStation"></div>
+        <div id="departBoard"></div>
+      </div>
+
+      <div class="card" id="boardCard">
+        <div class="card-head">
+          <h2 id="boardTitle">내 주변 도착 정보</h2>
+          <div class="locate-btn" id="locateBtn">📍 위치 새로고침</div>
+        </div>
+        <div class="nearby-meta" id="nearbyMeta">
+          <span class="name" id="nearbyName">역 확인 중...</span>
+          <span class="dist mono" id="nearbyDist"></span>
+        </div>
+        <div id="board"></div>
+        <div id="transferBlock" class="transfer-block" style="display:none;">
+          <div class="t-title">환승 노선 도착 정보</div>
+          <div id="transferRows"></div>
+        </div>
+        <div class="stat-strip">
+          <div class="stat"><div class="num" id="statTrains">6</div><div class="lbl">운행 중 열차</div></div>
+          <div class="stat"><div class="num" id="statCongestion">보통</div><div class="lbl">혼잡도</div></div>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <div class="card" id="mapCard">
+    <div class="card-head">
+      <h2>전체 노선도</h2>
+      <div class="map-controls">
+        <button type="button" id="mapBgToggle" title="배경 지도 켜기/끄기">🗺</button>
+        <button type="button" id="mapZoomOut" title="축소">−</button>
+        <button type="button" id="mapZoomReset" title="전체 보기">⤢</button>
+        <button type="button" id="mapZoomIn" title="확대">+</button>
+      </div>
+    </div>
+    <div class="map-hint">역을 클릭하면 도착역으로 바로 검색돼요 · 드래그로 이동, 휠로 확대/축소</div>
+    <div id="mapContainer" class="map-container"></div>
+    <div class="legend" id="mapLegend"></div>
+  </div>
+
+  <footer>표시되는 열차 도착 정보·승강장 안내·소요 시간은 데모/예시 데이터입니다 · 실제 배차 및 승강장 번호는 역 안내판으로 확인하세요</footer>
+
+</div>
+
+<script type="module" src="js/main.js"></script>
+<script>
+// PWA 서비스 워커 등록 (오프라인 지원 + 홈 화면 설치)
+// localhost 개발 중에는 캐시 간섭을 피하려고 배포 환경에서만 등록한다
+if ('serviceWorker' in navigator && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(err => console.warn('SW 등록 실패:', err));
+  });
+}
+</script>
+</body>
+</html>

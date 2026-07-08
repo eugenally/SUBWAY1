@@ -1,0 +1,68 @@
+/* ---------- App shell ---------- */
+.app{ max-width:1240px; margin:0 auto; display:flex; flex-direction:column; gap:18px; }
+@media (max-width:640px){ .app{ gap:12px; } }
+
+/* ---------- Header ---------- */
+header{
+  display:flex; align-items:center; justify-content:space-between;
+  padding:18px 26px; background:var(--surface);
+  border:1px solid var(--border); border-radius:var(--radius);
+  flex-wrap:wrap; gap:10px;
+}
+.brand{ display:flex; align-items:baseline; gap:12px; flex-wrap:wrap; }
+.brand .mark{
+  width:12px; height:12px; border-radius:50%; background:var(--line2);
+  box-shadow:0 0 0 4px rgba(0,168,77,0.15);
+  animation: pulse 2.2s ease-in-out infinite;
+}
+.brand h1{ font-family:'Big Shoulders Display', sans-serif; font-weight:800; font-size:26px; letter-spacing:0.5px; }
+.brand span.tag{ color:var(--text-dim); font-size:13px; font-weight:500; }
+.header-right{ display:flex; align-items:center; gap:18px; flex-wrap:wrap; }
+.gps{ display:flex; align-items:center; gap:8px; font-size:13px; color:var(--text-dim); }
+.gps b{ color:var(--text); font-weight:600; }
+.gps .dot{ width:6px; height:6px; border-radius:50%; background:var(--line2); animation:pulse 2.2s ease-in-out infinite; flex-shrink:0; }
+.clock{ font-size:20px; font-weight:500; letter-spacing:1px; color:var(--text); }
+@media (max-width:640px){
+  header{ padding:14px 16px; }
+  .brand h1{ font-size:21px; }
+  .brand span.tag{ display:none; }
+  .clock{ font-size:16px; }
+}
+
+/* ---------- Route finder ---------- */
+.finder{
+  background:var(--surface); border:1px solid var(--border); border-radius:var(--radius);
+  padding:22px 26px;
+  display:grid; grid-template-columns:1fr 44px 1fr auto; gap:14px; align-items:end;
+}
+.field label{ display:block; font-size:12px; color:var(--text-dim); margin-bottom:8px; font-weight:600; letter-spacing:0.3px; }
+.field select, .field input{
+  width:100%; background:var(--surface-2); border:1px solid var(--border); color:var(--text);
+  padding:12px 14px; border-radius:10px; font-size:15px; font-family:inherit; font-weight:500;
+  outline:none; transition:border-color .15s;
+}
+.field select:focus, .field input:focus{ border-color:var(--line2); }
+.favorites{ display:flex; gap:8px; flex-wrap:wrap; margin-top:16px; padding-top:16px; border-top:1px solid var(--border); grid-column:1/-1; }
+@media (max-width:920px){ .finder{ grid-template-columns:1fr; } }
+@media (max-width:640px){ .finder{ padding:16px; } }
+
+/* ---------- Main grid ---------- */
+.grid{ display:grid; grid-template-columns:1.55fr 1fr; gap:18px; align-items:start; }
+#routeCard{ order:1; }
+.side-col{ order:2; display:flex; flex-direction:column; gap:18px; }
+@media (max-width:920px){ .grid{ grid-template-columns:1fr; } }
+@media (max-width:640px){
+  .side-col{ order:1; }
+  #routeCard{ order:2; }
+  .side-col{ gap:12px; }
+}
+
+.card{
+  background:var(--surface); border:1px solid var(--border); border-radius:var(--radius);
+  padding:24px 26px;
+}
+.card-head{ display:flex; align-items:center; justify-content:space-between; margin-bottom:18px; gap:10px; }
+.card h2{ font-size:13px; color:var(--text-dim); font-weight:700; letter-spacing:0.4px; text-transform:uppercase; }
+@media (max-width:640px){ .card{ padding:16px; } }
+
+footer{ text-align:center; padding:14px 0 4px; color:var(--text-faint); font-size:11.5px; }

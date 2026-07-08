@@ -1,0 +1,280 @@
+/* ---------- Buttons & chips ---------- */
+.swap-icon{
+  width:44px; height:44px; border-radius:50%; background:var(--surface-2); border:1px solid var(--border);
+  display:flex; align-items:center; justify-content:center; color:var(--text-dim); font-size:18px;
+  margin-bottom:1px; cursor:pointer; flex-shrink:0;
+}
+.go-btn{
+  background:var(--line2); color:#04170c; border:none; border-radius:10px;
+  padding:0 26px; height:46px; font-size:15px; font-weight:700; cursor:pointer;
+  transition:filter .15s, transform .1s;
+  font-family:'Noto Sans KR', sans-serif;
+}
+.go-btn:hover{ filter:brightness(1.1); }
+.go-btn:active{ transform:scale(0.97); }
+.fav-chip{
+  background:var(--surface-2); border:1px solid var(--border); color:var(--text-dim);
+  padding:9px 14px; border-radius:999px; font-size:12.5px; cursor:pointer; font-weight:500;
+  transition:all .15s;
+}
+.fav-chip:hover{ border-color:var(--line2); color:var(--text); }
+.locate-btn{
+  display:flex; align-items:center; gap:6px; background:var(--surface-2); border:1px solid var(--border);
+  color:var(--text-dim); border-radius:999px; padding:7px 12px; font-size:12px; font-weight:600;
+  cursor:pointer; white-space:nowrap; transition:all .15s;
+}
+.locate-btn:hover{ border-color:var(--line2); color:var(--text); }
+.locate-btn.loading{ opacity:0.6; }
+
+@media (max-width:640px){
+  .swap-icon{ width:100%; height:38px; border-radius:10px; transform:rotate(90deg); }
+  .go-btn{ width:100%; height:50px; font-size:16px; }
+}
+
+/* ---------- 검색형 역 선택 콤보박스 ---------- */
+.combo-field{ position:relative; }
+.combo-list{
+  position:absolute; z-index:40; top:calc(100% + 6px); left:0; right:0;
+  max-height:320px; overflow-y:auto; list-style:none;
+  background:var(--surface-2); border:1px solid var(--border); border-radius:12px;
+  box-shadow:0 18px 40px rgba(0,0,0,0.45); padding:6px;
+  -webkit-overflow-scrolling:touch;
+}
+.combo-opt{
+  display:flex; align-items:center; justify-content:space-between; gap:10px;
+  padding:10px 12px; border-radius:8px; cursor:pointer;
+}
+.combo-opt:hover, .combo-opt.active{ background:var(--surface-3); }
+.combo-opt.active{ outline:2px solid var(--line2); outline-offset:-2px; }
+.combo-name{ font-size:14.5px; font-weight:600; color:var(--text); }
+.combo-lines{ display:flex; gap:4px; flex-shrink:0; flex-wrap:wrap; justify-content:flex-end; }
+.combo-chip{
+  min-width:19px; height:19px; padding:0 4px; border-radius:5px;
+  display:inline-flex; align-items:center; justify-content:center;
+  font-size:9.5px; font-weight:800; color:#04170c; font-family:'Big Shoulders Display';
+}
+.combo-msg{ padding:11px 12px; font-size:12px; color:var(--text-faint); text-align:center; }
+
+/* ---------- Route result / schematic ---------- */
+.route-empty{ display:flex; flex-direction:column; align-items:center; justify-content:center; padding:50px 20px; color:var(--text-faint); text-align:center; gap:6px; }
+.route-empty .big{ font-size:40px; }
+.route-summary{ display:flex; align-items:baseline; gap:22px; margin-bottom:26px; flex-wrap:wrap; }
+.route-summary .time-big{ font-family:'Big Shoulders Display'; font-size:56px; font-weight:800; line-height:1; color:var(--accent); }
+.route-summary .time-big small{ font-size:20px; font-weight:600; color:var(--text-dim); margin-left:4px; }
+.route-meta{ display:flex; flex-direction:column; gap:4px; }
+.route-meta .arrive{ font-size:14px; color:var(--text); font-weight:600; }
+.route-meta .sub{ font-size:12.5px; color:var(--text-dim); }
+
+/* ---------- 열차 종류 선택 (급행 포함 / 일반만) ---------- */
+.train-select{ display:flex; align-items:center; gap:8px; margin-bottom:14px; flex-wrap:wrap; }
+.train-select-label{ font-size:11px; color:var(--text-faint); font-weight:700; letter-spacing:0.4px; margin-right:2px; }
+.train-btn{
+  display:inline-flex; align-items:center; gap:7px; cursor:pointer;
+  background:var(--surface-2); border:1px solid var(--border); border-radius:999px;
+  padding:7px 14px; color:var(--text-dim); font-size:12px; font-weight:600; font-family:inherit;
+  transition:all .15s;
+}
+.train-btn:hover{ border-color:var(--text-faint); }
+.train-btn.active{ border-color:#e5484d; color:var(--text); background:rgba(229,72,77,0.08); }
+.exp-swatch{
+  width:20px; height:6px; border-radius:3px;
+  background:repeating-linear-gradient(-45deg, var(--line2) 0 5px, #e5484d 5px 8px);
+}
+
+/* ---------- 경로 옵션 탭 (추천 / 최단 시간 / 최단 거리) ---------- */
+.route-tabs{ display:flex; gap:8px; margin-bottom:18px; flex-wrap:wrap; }
+.route-tab{
+  flex:1; min-width:130px; text-align:left; cursor:pointer;
+  background:var(--surface-2); border:1px solid var(--border); border-radius:10px;
+  padding:10px 13px; color:var(--text-dim); font-family:inherit; transition:all .15s;
+  display:flex; flex-direction:column; gap:2px;
+}
+.route-tab:hover{ border-color:var(--text-faint); }
+.route-tab.active{ border-color:var(--accent); background:rgba(255,204,0,0.06); }
+.route-tab .rt-label{ font-size:11px; font-weight:700; letter-spacing:0.3px; }
+.route-tab.active .rt-label{ color:var(--accent); }
+.route-tab .rt-time{ font-family:'Big Shoulders Display'; font-size:22px; font-weight:800; color:var(--text); line-height:1.1; }
+.route-tab .rt-meta{ font-size:10.5px; color:var(--text-faint); }
+
+/* 최근 검색 칩 라벨 */
+.chips-label{ font-size:11px; color:var(--text-faint); font-weight:700; align-self:center; margin-right:4px; letter-spacing:0.4px; }
+.fav-chip.chip-clear{ color:var(--text-faint); border-style:dashed; }
+.fav-chip.chip-clear:hover{ border-color:var(--danger); color:var(--danger); }
+
+/* 세로 타임라인 형태의 경로 안내 */
+.journey{ display:flex; flex-direction:column; padding:4px 2px; }
+.j-node{ display:flex; align-items:flex-start; gap:14px; }
+.j-dot{
+  width:18px; height:18px; border-radius:50%; flex-shrink:0; margin-left:4px;
+  background:var(--surface); border:4px solid var(--text-dim); box-sizing:border-box; margin-top:2px;
+}
+.j-dot.start{ box-shadow:0 0 0 3px rgba(255,204,0,0.25); }
+.j-dot.transfer{ background:var(--bg); }
+.j-dot.end{ background:var(--danger); border-color:var(--danger); box-shadow:0 0 0 3px rgba(255,90,95,0.22); }
+.j-node-body{ min-width:0; padding-bottom:4px; }
+.j-station{ font-size:16px; font-weight:800; display:flex; align-items:center; gap:8px; }
+.j-tag{ font-size:10px; font-weight:700; padding:2.5px 8px; border-radius:999px; letter-spacing:0.5px; }
+.start-tag{ background:rgba(255,204,0,0.15); color:var(--accent); }
+.transfer-tag{ background:rgba(255,204,0,0.12); color:var(--accent); border:1px solid rgba(255,204,0,0.35); }
+.end-tag{ background:rgba(255,90,95,0.15); color:var(--danger); }
+.j-desc{ font-size:12px; color:var(--text-dim); margin-top:3px; }
+.j-hint{ font-size:11px; color:var(--accent); margin-top:3px; font-family:'JetBrains Mono'; }
+
+/* 승강장 안내 블록 */
+.j-platform{
+  display:flex; align-items:center; gap:8px; flex-wrap:wrap;
+  margin-top:7px; padding:7px 11px; border-radius:9px;
+  background:var(--surface-2); border-left:3px solid var(--seg-color);
+  font-size:11.5px; color:var(--text-dim);
+}
+.j-platform .p-chip{
+  width:20px; height:20px; border-radius:5px; display:flex; align-items:center; justify-content:center;
+  font-size:9px; font-weight:800; color:#04170c; font-family:'Big Shoulders Display'; flex-shrink:0;
+}
+.j-platform .p-text b{ color:var(--text); font-weight:700; }
+.j-platform .p-hint{ width:100%; font-family:'JetBrains Mono'; font-size:10.5px; color:var(--accent); }
+
+.j-seg{ display:flex; gap:14px; min-height:52px; }
+.j-seg-rail{
+  width:6px; border-radius:3px; background:var(--seg-color); flex-shrink:0;
+  margin-left:10px; margin-top:-2px; margin-bottom:-2px;
+}
+/* 급행 구간: 노선색 + 빨간 줄무늬 */
+.j-seg-rail.express{
+  width:8px; margin-left:9px;
+  background:repeating-linear-gradient(-45deg, var(--seg-color) 0 7px, #e5484d 7px 11px);
+}
+.line-chip.express{ box-shadow:0 0 0 2px #e5484d; }
+.exp-badge{
+  display:inline-block; margin-left:6px; padding:1.5px 7px; border-radius:999px;
+  background:#e5484d; color:#fff; font-size:10px; font-weight:800; letter-spacing:0.5px;
+  vertical-align:1px;
+}
+.j-seg-body{ padding:10px 0 14px; min-width:0; flex:1; }
+.j-seg-info{ display:flex; align-items:center; gap:8px; font-size:13px; color:var(--text-dim); }
+.j-seg-info b{ color:var(--text); font-weight:700; }
+.j-seg-info .line-chip{ width:24px; height:24px; font-size:10px; }
+.j-mid{ margin-top:8px; }
+.j-mid summary{
+  cursor:pointer; font-size:11.5px; color:var(--text-faint); font-weight:600;
+  list-style:none; display:inline-flex; align-items:center; gap:5px; user-select:none;
+}
+.j-mid summary::before{ content:'▸'; transition:transform .15s; }
+.j-mid[open] summary::before{ transform:rotate(90deg); }
+.j-mid summary::-webkit-details-marker{ display:none; }
+.j-mid-list{ display:flex; flex-wrap:wrap; gap:5px 10px; margin-top:8px; padding-left:2px; }
+.j-mid-list span{
+  font-size:11.5px; color:var(--text-dim); background:var(--surface-2);
+  padding:3px 9px; border-radius:999px;
+}
+
+.legend{ display:flex; gap:16px; margin-top:38px; flex-wrap:wrap; }
+.legend-item{ display:flex; align-items:center; gap:7px; font-size:12px; color:var(--text-dim); font-weight:600; }
+.legend-dot{ width:10px; height:10px; border-radius:3px; }
+
+/* ---------- Arrival board ---------- */
+.board-row{
+  display:flex; align-items:center; justify-content:space-between;
+  padding:13px 14px; background:var(--surface-2); border-radius:10px; margin-bottom:8px;
+  border-left:4px solid transparent;
+}
+.board-left{ display:flex; align-items:center; gap:10px; min-width:0; }
+.line-chip{ width:26px; height:26px; border-radius:6px; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:800; color:#04170c; font-family:'Big Shoulders Display'; flex-shrink:0; }
+.board-dest{ font-size:13.5px; font-weight:600; overflow:hidden; text-overflow:ellipsis; }
+.board-dest .dir{ display:block; font-size:11px; color:var(--text-faint); font-weight:500; margin-top:1px; }
+.board-time{ font-family:'JetBrains Mono'; font-size:19px; font-weight:700; color:var(--accent); min-width:64px; text-align:right; flex-shrink:0; }
+.board-time.soon{ color:var(--danger); animation:blink 1s step-start infinite; }
+
+.nearby-meta{ display:flex; align-items:center; gap:8px; font-size:12.5px; color:var(--text-dim); margin-bottom:16px; }
+.nearby-meta .name{ color:var(--text); font-weight:700; font-size:15px; }
+.nearby-meta .dist{ background:var(--surface-2); padding:3px 9px; border-radius:999px; font-size:11px; }
+
+.transfer-block{ margin-top:18px; padding-top:16px; border-top:1px solid var(--border); }
+.transfer-block .t-title{ font-size:11.5px; color:var(--text-dim); font-weight:700; margin-bottom:10px; letter-spacing:0.3px; }
+.transfer-row{ display:flex; align-items:center; gap:10px; padding:9px 0; font-size:13px; }
+.transfer-row .platform{ margin-left:auto; font-family:'JetBrains Mono'; font-size:12px; color:var(--accent); text-align:right; }
+.transfer-row .platform.unknown{ color:var(--text-faint); font-family:'Noto Sans KR'; font-size:11.5px; }
+
+/* ---------- Network map ---------- */
+#mapCard{ padding-bottom:18px; }
+.map-controls{ display:flex; gap:6px; }
+.map-controls button{
+  width:30px; height:30px; border-radius:8px; background:var(--surface-2); border:1px solid var(--border);
+  color:var(--text-dim); font-size:15px; cursor:pointer; transition:all .15s; line-height:1;
+}
+.map-controls button:hover{ border-color:var(--line2); color:var(--text); }
+.map-hint{ font-size:11.5px; color:var(--text-faint); margin-bottom:12px; }
+.map-container{
+  width:100%; aspect-ratio:6/5; border-radius:10px; background:var(--surface-2);
+  border:1px solid var(--border); overflow:hidden; position:relative;
+}
+.map-attrib{
+  position:absolute; right:6px; bottom:4px; font-size:9.5px; color:var(--text-faint);
+  background:rgba(10,12,15,0.55); padding:2px 7px; border-radius:6px; pointer-events:none;
+}
+/* 다크 사전렌더 타일(CARTO dark_all) - CSS filter 반전은 렌더링이 극도로 느려 금지 */
+.map-tiles{ opacity:0.75; }
+.map-controls button.active{ border-color:var(--line2); color:var(--text); }
+#networkMapSvg{ width:100%; height:100%; display:block; cursor:grab; touch-action:none; }
+
+.line-edge{ stroke-width:2.2; stroke-linecap:round; opacity:0.6; vector-effect:non-scaling-stroke; }
+.route-edge{ stroke-width:5.5; stroke-linecap:round; vector-effect:non-scaling-stroke; }
+
+/* 경로가 표시되면 배경 노선망을 흐리게 해 경로가 도드라지게 한다 */
+#networkMapSvg.has-route .line-edge{ opacity:0.18; }
+#networkMapSvg.has-route .station-dot-map{ opacity:0.45; }
+#networkMapSvg.has-route .station-dot-map.route-start,
+#networkMapSvg.has-route .station-dot-map.route-end,
+#networkMapSvg.has-route .station-dot-map.route-transfer{ opacity:1; }
+
+.station-dot-map{ cursor:pointer; }
+.station-dot-map:hover{ stroke:var(--accent); }
+
+.station-dot-map.route-start{ fill:var(--accent) !important; stroke:var(--bg) !important; }
+.station-dot-map.route-end{ fill:var(--danger) !important; stroke:var(--bg) !important; }
+.station-dot-map.route-transfer{ fill:var(--accent) !important; stroke:var(--bg) !important; }
+
+.map-labels text{
+  fill:var(--text-dim); font-family:'Noto Sans KR', sans-serif; font-weight:600;
+  paint-order:stroke; stroke:var(--bg); stroke-width:0.25em; pointer-events:none;
+}
+.map-labels text.transfer{ fill:var(--text); font-weight:700; }
+
+.route-marker circle{ fill:none; stroke:var(--accent); stroke-width:2; opacity:0.9; vector-effect:non-scaling-stroke; }
+.route-marker.end circle{ stroke:var(--danger); }
+.route-marker text{
+  font-family:'Noto Sans KR', sans-serif; font-weight:700; fill:var(--text);
+  paint-order:stroke; stroke:var(--bg); stroke-width:0.3em;
+}
+.route-marker.end text{ fill:var(--danger); }
+.route-marker.start text{ fill:var(--accent); }
+
+@media (max-width:640px){
+  .map-container{ aspect-ratio:4/5; }
+}
+
+/* ---------- 출발역 실시간 출발 정보 ---------- */
+.depart-key{ display:flex; gap:5px; }
+.depart-station{ font-size:12.5px; color:var(--text-dim); margin-bottom:14px; }
+.depart-station b{ color:var(--text); font-size:14px; }
+.depart-empty{ padding:24px 0; text-align:center; color:var(--text-faint); font-size:12.5px; }
+.depart-right{ display:flex; align-items:center; gap:9px; flex-shrink:0; }
+.train-badge{
+  display:inline-block; padding:2px 8px; border-radius:999px;
+  font-size:10px; font-weight:800; letter-spacing:0.5px;
+}
+.train-badge.exp{ background:#e5484d; color:#fff; }
+.train-badge.local{ background:var(--surface-3); color:var(--text-dim); }
+.depart-row .board-time{ min-width:46px; }
+
+/* 지도 범례의 급행 견본 */
+.legend-dot.express-sample{
+  width:20px; border-radius:3px;
+  background:repeating-linear-gradient(-45deg, var(--text-dim) 0 5px, #e5484d 5px 8px);
+}
+
+/* ---------- Quick stats ---------- */
+.stat-strip{ display:flex; gap:14px; margin-top:16px; }
+.stat{ flex:1; background:var(--surface-2); border-radius:10px; padding:14px; text-align:center; }
+.stat .num{ font-family:'Big Shoulders Display'; font-size:26px; font-weight:800; }
+.stat .lbl{ font-size:11px; color:var(--text-dim); margin-top:2px; font-weight:600; }

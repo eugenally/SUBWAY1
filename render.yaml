@@ -1,0 +1,19 @@
+# Render.com 원클릭 배포 설정 (https://render.com)
+# 저장소를 연결하고 이 파일이 있으면 자동으로 웹 서비스가 생성됩니다.
+# 대시보드에서 SUBWAY_API_KEY 를 Secret 으로 입력하세요.
+services:
+  - type: web
+    name: next-train
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    # SERVE_STATIC=1 로 앱(PWA) + 실시간 API 를 한 서비스에서 HTTPS 로 제공
+    startCommand: SERVE_STATIC=1 node subway-proxy-server.js
+    envVars:
+      - key: SUBWAY_API_KEY
+        sync: false        # 대시보드에서 직접 입력 (비밀값)
+      - key: ALLOW_ORIGIN
+        value: "*"
+      - key: CACHE_TTL_MS
+        value: "8000"
+    healthCheckPath: /health

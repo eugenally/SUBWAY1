@@ -1,0 +1,19 @@
+{
+  "packageId": "com.nexttrain.app",
+  "host": "REPLACE_WITH_YOUR_DOMAIN",
+  "name": "다음열차",
+  "launcherName": "다음열차",
+  "display": "standalone",
+  "orientation": "portrait",
+  "themeColor": "#0a0c0f",
+  "navigationColor": "#0a0c0f",
+  "backgroundColor": "#0a0c0f",
+  "startUrl": "/",
+  "iconUrl": "https://REPLACE_WITH_YOUR_DOMAIN/icons/icon-512.png",
+  "maskableIconUrl": "https://REPLACE_WITH_YOUR_DOMAIN/icons/icon-maskable-512.png",
+  "webManifestUrl": "https://REPLACE_WITH_YOUR_DOMAIN/manifest.webmanifest",
+  "fallbackType": "customtabs",
+  "features": {},
+  "shortcuts": [],
+  "generatorApp": "bubblewrap-cli"
+}
