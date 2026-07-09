@@ -34,6 +34,8 @@ let dotEls = [];    // { el, isTransfer }
 let labelEls = [];  // { el, cx, cy, isTransfer }
 let markerEls = []; // { circle, text, cx, cy, rPx, gapPx }
 let stripeEls = []; // 급행 줄무늬 오버레이 (줌에 맞춰 dash 길이 재계산)
+let trainEls = [];  // 실시간 열차 마커 { g, cx, cy }
+let lastTrains = []; // 마지막으로 그린 열차 목록 (줌 시 재배치용)
 let lastAdaptiveW = 0;
 
 function el(tag, attrs = {}) {
@@ -165,13 +167,21 @@ function updateZoomAdaptive() {
 
   // 급행 줄무늬: 화면 기준 대시 길이 유지
   stripeEls.forEach(elm => elm.setAttribute('stroke-dasharray', `${6 * upp} ${9 * upp}`));
+
+  // 열차 마커 크기(화면 기준 고정)
+  if (trainEls.length) sizeTrains(upp);
+}
+
+const TRAIN_R_PX = 6;
+function sizeTrains(upp) {
+  trainEls.forEach(({ g }) => g.setAttribute('transform', `${g.dataset.pos} scale(${upp})`));
 }
 
 function buildSvg() {
   const container = document.getElementById('mapContainer');
   if (!container) return null;
   container.innerHTML = '';
-  dotEls = []; labelEls = []; markerEls = []; stripeEls = [];
+  dotEls = []; labelEls = []; markerEls = []; stripeEls = []; trainEls = []; lastTrains = [];
   lastAdaptiveW = 0;
 
   projection = buildProjection(state.STATIONS);
@@ -190,6 +200,7 @@ function buildSvg() {
   const stationsLayer = el('g', { id: 'stationsLayer' });
   const labelsLayer = el('g', { id: 'mapLabelsLayer', class: 'map-labels' });
   const markersLayer = el('g', { id: 'routeMarkersLayer', class: 'map-markers' });
+  const trainsLayer = el('g', { id: 'trainsLayer', class: 'map-trains' });
 
   state.EDGES.forEach(e => {
     const a = state.STATIONS[e.from], b = state.STATIONS[e.to];
@@ -236,6 +247,7 @@ function buildSvg() {
   svgEl.appendChild(labelsLayer);
   svgEl.appendChild(stationsLayer);
   svgEl.appendChild(markersLayer);
+  svgEl.appendChild(trainsLayer);
   container.appendChild(svgEl);
 
   // OSM 저작권 표시 (배경 지도 사용 시 필수)
@@ -366,6 +378,42 @@ export function renderNetworkMap() {
   buildSvg();
   renderLegend();
   initInteractions();
+}
+
+const STATUS_LABEL = { '0': '진입', '1': '도착', '2': '출발', '3': '전역출발' };
+
+/** 실시간 열차 목록을 지도 위 마커로 그린다. trains = [{lat,lng,line,express,dest,status,station,updn}] */
+export function renderTrains(trains) {
+  if (!svgEl || !projection) return;
+  lastTrains = trains || [];
+  const layer = document.getElementById('trainsLayer');
+  if (!layer) return;
+  layer.replaceChildren();
+  trainEls = [];
+
+  const upp = userPerPx();
+  lastTrains.forEach(t => {
+    if (t.lat == null || t.lng == null) return;
+    const p = projection.project(t.lat, t.lng);
+    const color = lineColor(t.line);
+    const g = el('g', { class: `train-marker-map${t.express ? ' express' : ''}` });
+    // 진행 방향 삼각형(상행/내선=0 위쪽, 하행/외선=1 아래쪽 살짝 기울임)으로 방향 암시
+    const body = el('rect', {
+      x: -TRAIN_R_PX, y: -TRAIN_R_PX * 0.7, width: TRAIN_R_PX * 2, height: TRAIN_R_PX * 1.4,
+      rx: 2.5, fill: color, stroke: t.express ? '#e5484d' : 'var(--bg)', 'stroke-width': t.express ? 1.8 : 1,
+    });
+    g.appendChild(body);
+    const title = el('title');
+    const st = STATUS_LABEL[t.status] || '';
+    title.textContent = `${t.line} ${t.trainNo || ''} · ${t.station}${st ? ' ' + st : ''}${t.dest ? ' · ' + t.dest + ' 방면' : ''}${t.express ? ' (급행)' : ''}`.trim();
+    g.appendChild(title);
+
+    const pos = `translate(${p.x} ${p.y})`;
+    g.dataset.pos = pos;
+    g.setAttribute('transform', `${pos} scale(${upp})`);
+    layer.appendChild(g);
+    trainEls.push({ g, cx: p.x, cy: p.y });
+  });
 }
 
 function clearRouteHighlight() {

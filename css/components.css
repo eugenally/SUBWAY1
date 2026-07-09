@@ -3,7 +3,11 @@
   width:44px; height:44px; border-radius:50%; background:var(--surface-2); border:1px solid var(--border);
   display:flex; align-items:center; justify-content:center; color:var(--text-dim); font-size:18px;
   margin-bottom:1px; cursor:pointer; flex-shrink:0;
+  appearance:none; -webkit-appearance:none; padding:0; font-family:inherit; line-height:1;
+  transition:transform .2s ease, border-color .15s, color .15s, background .15s;
 }
+.swap-icon:hover{ border-color:var(--line2); color:var(--text); }
+.swap-icon:active{ background:var(--surface-3); }
 .go-btn{
   background:var(--line2); color:#04170c; border:none; border-radius:10px;
   padding:0 26px; height:46px; font-size:15px; font-weight:700; cursor:pointer;
@@ -26,8 +30,17 @@
 .locate-btn:hover{ border-color:var(--line2); color:var(--text); }
 .locate-btn.loading{ opacity:0.6; }
 
+/* 단일 컬럼(세로 스택) 레이아웃: 두 필드 사이에 원형 버튼을 중앙 배치하고
+   화살표만 세로(↕)로 돌려 위/아래 교환임을 자연스럽게 보여준다. */
+@media (max-width:920px){
+  .swap-icon{
+    justify-self:center; width:40px; height:40px; margin:-4px 0;
+    transform:rotate(90deg);
+  }
+  .swap-icon:hover{ transform:rotate(90deg) scale(1.06); }
+  .swap-icon:active{ transform:rotate(90deg) scale(0.94); }
+}
 @media (max-width:640px){
-  .swap-icon{ width:100%; height:38px; border-radius:10px; transform:rotate(90deg); }
   .go-btn{ width:100%; height:50px; font-size:16px; }
 }
 
@@ -215,6 +228,12 @@
 /* 다크 사전렌더 타일(CARTO dark_all) - CSS filter 반전은 렌더링이 극도로 느려 금지 */
 .map-tiles{ opacity:0.75; }
 .map-controls button.active{ border-color:var(--line2); color:var(--text); }
+#mapTrainsToggle.active{ border-color:var(--accent); background:rgba(255,204,0,0.1); }
+
+/* 실시간 열차 마커 */
+.map-trains{ pointer-events:none; }
+.train-marker-map rect{ filter:drop-shadow(0 1px 2px rgba(0,0,0,0.6)); }
+.train-marker-map.express rect{ filter:drop-shadow(0 0 3px rgba(229,72,77,0.6)); }
 #networkMapSvg{ width:100%; height:100%; display:block; cursor:grab; touch-action:none; }
 
 .line-edge{ stroke-width:2.2; stroke-linecap:round; opacity:0.6; vector-effect:non-scaling-stroke; }

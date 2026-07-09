@@ -25,10 +25,11 @@ function assertDeps(){
 function addSubwayLayers(){
   map.addSource('subway-lines', { type: 'geojson', data: 'geo/lines.geojson' });
   map.addSource('subway-stations', { type: 'geojson', data: 'geo/stations.geojson' });
-  // 경로 강조용 (처음엔 비어 있음)
+  // 경로 강조 + 실시간 열차용 (처음엔 비어 있음)
   const empty = { type: 'FeatureCollection', features: [] };
   map.addSource('route-line', { type: 'geojson', data: empty });
   map.addSource('route-express', { type: 'geojson', data: empty });
+  map.addSource('trains', { type: 'geojson', data: empty });
 
   map.addLayer({
     id: 'subway-lines', type: 'line', source: 'subway-lines',
@@ -78,6 +79,17 @@ function addSubwayLayers(){
     paint: { 'text-color': '#eef0f3', 'text-halo-color': '#0a0c0f', 'text-halo-width': 1.4 },
   });
 
+  // 실시간 열차 마커
+  map.addLayer({
+    id: 'trains', type: 'circle', source: 'trains',
+    paint: {
+      'circle-radius': 5,
+      'circle-color': ['get', 'color'],
+      'circle-stroke-color': ['case', ['==', ['get', 'express'], true], EXPRESS_RED, '#0a0c0f'],
+      'circle-stroke-width': ['case', ['==', ['get', 'express'], true], 2, 1],
+    },
+  });
+
   // 역 클릭 -> 도착역으로 검색
   map.on('click', 'subway-stations', e => {
     const name = e.features?.[0]?.properties?.name;
@@ -120,7 +132,18 @@ export async function initNetworkMapGL(){
 
   addSubwayLayers();
   ready = true;
-  return { highlightRoute: highlightRouteGL };
+  return { highlightRoute: highlightRouteGL, renderTrains: renderTrainsGL };
+}
+
+/** 실시간 열차를 GL 지도에 점으로 표시 */
+export function renderTrainsGL(trains){
+  if(!ready) return;
+  const features = (trains || []).filter(t => t.lat != null && t.lng != null).map(t => ({
+    type: 'Feature',
+    properties: { color: state.LINE_COLOR_HEX[t.line] || '#8d95a3', express: !!t.express },
+    geometry: { type: 'Point', coordinates: [t.lng, t.lat] },
+  }));
+  map.getSource('trains')?.setData({ type: 'FeatureCollection', features });
 }
 
 /** 검색 경로를 지도에 강조 (급행 구간은 빨간 대시) */

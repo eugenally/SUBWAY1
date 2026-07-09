@@ -23,7 +23,7 @@ const path = require('path');
 
 const app = express();
 
-const SUBWAY_API_KEY = process.env.SUBWAY_API_KEY || '여기에_발급받은_인증키';
+const SUBWAY_API_KEY = process.env.SUBWAY_API_KEY || '4243456e4a65756735376c564d4d6c';
 const PORT = process.env.PORT || 4000;
 const ALLOW_ORIGIN = process.env.ALLOW_ORIGIN || '*';
 const CACHE_TTL_MS = parseInt(process.env.CACHE_TTL_MS, 10) || 8000;
@@ -90,6 +90,46 @@ app.get('/api/arrival/:station', async (req, res) => {
     res.json({ station: req.params.station, arrivals, updatedAt: new Date().toISOString() });
   }catch(err){
     res.status(502).json({ error: '실시간 데이터를 가져오지 못했습니다', detail: err.message });
+  }
+});
+
+// --- 실시간 열차 위치 (realtimePosition) -----------------------------------
+function shapePosition(t){
+  return {
+    subwayId: t.subwayId,
+    line: t.subwayNm,                                    // '2호선' 등
+    station: t.statnNm,                                  // 현재(또는 진입/도착 중) 역명
+    dest: (t.statnTnm || '').replace(/(행|종착|방면)$/, ''),
+    trainNo: t.trainNo,
+    updn: t.updnLine,                                    // '0' 상행/내선, '1' 하행/외선
+    status: t.trainSttus,                                // '0'진입 '1'도착 '2'출발 '3'전역출발
+    express: t.directAt === '1' || t.directAt === '7',   // 급행/특급
+    last: t.lstcarAt === '1',                            // 막차
+  };
+}
+
+async function fetchPositions(line){
+  const cacheKey = `pos:${line}`;
+  const cached = getCached(cacheKey);
+  if(cached) return cached;
+
+  const url = `http://swopenAPI.seoul.go.kr/api/subway/${SUBWAY_API_KEY}/json/realtimePosition/0/100/${encodeURIComponent(line)}`;
+  const response = await fetch(url, { timeout: 8000 });
+  const data = await response.json();
+  if(!data.realtimePositionList) throw Object.assign(new Error('no data'), { raw: data });
+
+  const trains = data.realtimePositionList.map(shapePosition);
+  setCached(cacheKey, trains);
+  return trains;
+}
+
+// GET /api/positions/2호선
+app.get('/api/positions/:line', async (req, res) => {
+  try{
+    const trains = await fetchPositions(req.params.line);
+    res.json({ line: req.params.line, trains, updatedAt: new Date().toISOString() });
+  }catch(err){
+    res.status(502).json({ error: '열차 위치를 가져오지 못했습니다', detail: err.message });
   }
 });
 

@@ -1,5 +1,5 @@
 import { state, PROXY_BASE_URL } from './state.js';
-import { getPlatformHint, expressServicesAt } from './config.js';
+import { getPlatformHint, expressServicesAt, lineKeyFromSubwayId } from './config.js';
 
 // 프록시 서버가 연결되지 않았을 때(PROXY_BASE_URL 빈 값) 보여줄 모의 데이터
 const BOARD_LINES = [
@@ -45,8 +45,8 @@ async function fetchStationArrivals(stationName){
   if(!res.ok) throw new Error('proxy error');
   const data = await res.json();
   return (data.arrivals || []).map(a => {
-    const lineNum = parseInt(a.line, 10) - 1000; // subwayId 1001~1009 -> 1~9호선
-    const lineKey = `${lineNum}호선`;
+    // subwayId(1001~) -> 앱 노선명. 표에 없으면 API 가 준 노선명(lineName) 으로 대체
+    const lineKey = lineKeyFromSubwayId(a.line) || a.lineName || '기타';
     return {
       lineKey,
       color: state.LINE_COLOR_HEX[lineKey] || '#8d95a3',

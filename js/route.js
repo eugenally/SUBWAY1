@@ -3,6 +3,7 @@ import { dijkstra } from './graph.js';
 import { getPlatformHint } from './config.js';
 import { highlightActiveRoute } from './map-adapter.js';
 import { shortLineLabel, refreshDepartures } from './board.js';
+import { setTrackedLines } from './trains.js';
 import { addHistory, renderHistoryChips } from './history.js';
 
 // 경로 계산 기준 3종: 추천(시간+환승), 최단 시간(순수 이동시간), 최단 거리(좌표 기반)
@@ -83,6 +84,10 @@ function selectRoute(index){
   });
 
   highlightActiveRoute(option.result, currentOD.origin, currentOD.dest);
+
+  // 실시간 열차 추적 중이면 이 경로의 노선들만 추적하도록 갱신
+  const routeLines = [...new Set(option.result.edgesUsed.map(e => e.line))];
+  setTrackedLines(routeLines);
 }
 
 function buildTrainToggleHtml(){

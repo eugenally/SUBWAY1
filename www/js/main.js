@@ -1,8 +1,9 @@
 import { loadGraph } from './graph.js';
 import { initStationUI, wireStaticEventListeners, startClock } from './ui.js';
 import { startBoardPolling } from './board.js';
-import { renderNetworkMap, highlightRoute as svgHighlight } from './map.js';
-import { setActiveHighlight } from './map-adapter.js';
+import { renderNetworkMap, highlightRoute as svgHighlight, renderTrains as svgRenderTrains } from './map.js';
+import { setActiveHighlight, setActiveTrains } from './map-adapter.js';
+import { initTrainTracking } from './trains.js';
 import { APP_CONFIG } from './app-config.js';
 
 startClock();
@@ -13,8 +14,9 @@ async function setupMap(){
   if(APP_CONFIG.MAP_ENGINE === 'gl'){
     try{
       const { initNetworkMapGL } = await import('./map-gl.js');
-      const { highlightRoute } = await initNetworkMapGL();
+      const { highlightRoute, renderTrains } = await initNetworkMapGL();
       setActiveHighlight(highlightRoute);
+      setActiveTrains(renderTrains);
       return;
     }catch(err){
       console.warn('MapLibre GL 노선도를 쓸 수 없어 SVG 로 폴백합니다:', err.message);
@@ -22,6 +24,7 @@ async function setupMap(){
   }
   renderNetworkMap();
   setActiveHighlight(svgHighlight);
+  setActiveTrains(svgRenderTrains);
 }
 
 // 그래프를 먼저 불러온 뒤에만 지도·UI·위치조회를 시작한다.
@@ -31,4 +34,5 @@ loadGraph().then(async () => {
   await setupMap();
   initStationUI();
   startBoardPolling();
+  initTrainTracking(); // 🚊 실시간 열차 토글 배선
 });

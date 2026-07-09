@@ -8,6 +8,8 @@ export const APP_CONFIG = {
   //    출발 정보/도착 전광판이 실시간 데이터로 전환됩니다.
   //  - 비워두면(''): 데모(모의) 데이터로 동작합니다.
   //  - 네이티브(Capacitor)나 CI 에서 런타임 주입하려면 window.__NEXT_TRAIN_PROXY__ 사용.
+  // 배포 빌드: 데모('') 또는 배포된 HTTPS 프록시 주소. (폰에서 localhost 는 무의미하고
+  // https 앱에서 http 호출은 차단되므로 로컬 주소는 넣지 말 것)
   PROXY_BASE_URL: (typeof window !== 'undefined' && window.__NEXT_TRAIN_PROXY__) || '',
 
   // 도착정보 자동 갱신 주기(ms). 프록시 연결 시 API 호출량과 직결되므로 신중히.
