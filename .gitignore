@@ -12,3 +12,7 @@ assets/_*.png
 __pycache__/
 *.log
 dist/
+
+# 안드로이드 릴리스 서명 (절대 커밋 금지 - 분실 시 앱 업데이트 불가이니 별도 백업!)
+android/*.keystore
+android/key.properties
