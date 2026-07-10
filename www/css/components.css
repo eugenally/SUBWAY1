@@ -259,6 +259,11 @@
 }
 .map-labels text.transfer{ fill:var(--text); font-weight:700; }
 
+/* 경로 지정 시 라벨 3단계: 경로 밖은 흐리게, 정차역은 또렷하게, 환승역은 가장 강조 */
+#networkMapSvg.has-route .map-labels text.lbl-off{ fill:var(--text-faint); opacity:0.55; font-weight:500; }
+#networkMapSvg.has-route .map-labels text.lbl-stop{ fill:var(--text); font-weight:700; opacity:1; }
+#networkMapSvg.has-route .map-labels text.lbl-transfer{ fill:#ffd24d; font-weight:800; opacity:1; }
+
 .route-marker circle{ fill:none; stroke:var(--accent); stroke-width:2; opacity:0.9; vector-effect:non-scaling-stroke; }
 .route-marker.end circle{ stroke:var(--danger); }
 .route-marker text{

@@ -11,7 +11,10 @@
       "Bash(node --check subway-proxy-server.js)",
       "Bash(python -X utf8 build_geojson.py)",
       "Bash(python -X utf8 -c \"import json; d=json.load\\(open\\('geo/lines.geojson',encoding='utf-8'\\)\\); print\\('sample line feature:', json.dumps\\(d['features'][0]['properties'], ensure_ascii=False\\)\\)\")",
-      "Bash(python -X utf8 build_dist.py)"
+      "Bash(python -X utf8 build_dist.py)",
+      "PowerShell($sdk = \"$env:LOCALAPPDATA\\\\Android\\\\Sdk\"; & \"$sdk\\\\emulator\\\\emulator.exe\" -avd Medium_Phone -no-snapshot-save)",
+      "PowerShell(\"���� �Ϸ�\")",
+      "Bash(python -X utf8 make_app_icons.py)"
     ]
   }
 }

@@ -1,0 +1,14 @@
+# 의존성 (npm install 로 복원)
+node_modules/
+
+# 비밀값
+.env
+
+# 별개의 git 저장소 (실수로 clone 된 폴더)
+SUBWAY1/
+
+# 임시/생성물
+assets/_*.png
+__pycache__/
+*.log
+dist/

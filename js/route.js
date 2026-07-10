@@ -85,9 +85,15 @@ function selectRoute(index){
 
   highlightActiveRoute(option.result, currentOD.origin, currentOD.dest);
 
-  // 실시간 열차 추적 중이면 이 경로의 노선들만 추적하도록 갱신
-  const routeLines = [...new Set(option.result.edgesUsed.map(e => e.line))];
-  setTrackedLines(routeLines);
+  // 실시간 열차 추적: 이 경로의 노선별 승차/하차역을 함께 넘겨
+  // "가는 방향"의 열차만 보이도록 한다.
+  const segs = buildSegments(option.result.path, option.result.edgesUsed);
+  const dirMap = new Map();
+  segs.forEach(s => {
+    if(!dirMap.has(s.line)) dirMap.set(s.line, { from: s.from, to: s.to });
+    else dirMap.get(s.line).to = s.to; // 같은 노선을 여러 구간 타면 하차역을 마지막으로 확장
+  });
+  setTrackedLines([...dirMap].map(([line, d]) => ({ line, from: d.from, to: d.to })));
 }
 
 function buildTrainToggleHtml(){
