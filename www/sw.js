@@ -3,7 +3,7 @@
  *  - 항상 최신 코드/데이터를 우선 사용하고, 오프라인에서는 마지막 버전으로 동작
  *  - 지도 타일/폰트 등 외부 출처 요청은 캐시하지 않는다 (용량·정책)
  */
-const CACHE_NAME = 'next-train-v3';
+const CACHE_NAME = 'next-train-v4'; // v4: 앱/PWA 아이콘 교체
 
 const PRECACHE = [
   './',

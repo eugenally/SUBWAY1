@@ -83,10 +83,11 @@ function addSubwayLayers(){
   map.addLayer({
     id: 'trains', type: 'circle', source: 'trains',
     paint: {
-      'circle-radius': 5,
+      'circle-radius': ['case', ['==', ['get', 'express'], true], 6, 5],
       'circle-color': ['get', 'color'],
-      'circle-stroke-color': ['case', ['==', ['get', 'express'], true], EXPRESS_RED, '#0a0c0f'],
-      'circle-stroke-width': ['case', ['==', ['get', 'express'], true], 2, 1],
+      // 급행: 빨간 굵은 테두리, 일반: 흰 테두리
+      'circle-stroke-color': ['case', ['==', ['get', 'express'], true], EXPRESS_RED, '#ffffff'],
+      'circle-stroke-width': ['case', ['==', ['get', 'express'], true], 2.5, 1.5],
     },
   });
 
@@ -161,6 +162,20 @@ export function highlightRouteGL(result){
   });
   map.getSource('route-line')?.setData({ type: 'FeatureCollection', features: normal });
   map.getSource('route-express')?.setData({ type: 'FeatureCollection', features: express });
+
+  // 라벨 3단계: 환승역=크게(강조색), 경로 정차역=중간, 그 외=작고 흐리게
+  const stops = result.path;
+  const transfers = [];
+  for(let i = 1; i < result.edgesUsed.length; i++){
+    if(result.edgesUsed[i].line !== result.edgesUsed[i - 1].line) transfers.push(result.path[i]);
+  }
+  const inTrans = ['in', ['get', 'name'], ['literal', transfers]];
+  const inStops = ['in', ['get', 'name'], ['literal', stops]];
+  map.setLayoutProperty('station-labels', 'text-size', ['case', inTrans, 14, inStops, 11.5, 8]);
+  map.setPaintProperty('station-labels', 'text-opacity', ['case', inTrans, 1, inStops, 1, 0.4]);
+  map.setPaintProperty('station-labels', 'text-color', ['case', inTrans, '#ffd24d', inStops, '#eef0f3', '#5a636f']);
+  // 경로 정차역 라벨은 줌과 무관하게 항상 표시
+  map.setFilter('station-labels', ['any', ['>=', ['zoom'], 13], ['==', ['get', 'transfer'], 1], inStops]);
 
   // 경로에 맞춰 화면 이동
   const all = normal.flatMap(f => f.geometry.coordinates);

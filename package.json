@@ -16,11 +16,15 @@
     "@capacitor/android": "^8.4.1",
     "@capacitor/cli": "^8.4.1",
     "@capacitor/core": "^8.4.1",
+    "@capacitor/geolocation": "^8.2.0",
     "cors": "^2.8.5",
     "express": "^4.19.2",
     "node-fetch": "^2.7.0"
   },
   "optionalDependencies": {
     "dotenv": "^16.4.5"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^3.0.5"
   }
 }

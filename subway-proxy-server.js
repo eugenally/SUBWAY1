@@ -23,7 +23,7 @@ const path = require('path');
 
 const app = express();
 
-const SUBWAY_API_KEY = process.env.SUBWAY_API_KEY || '4243456e4a65756735376c564d4d6c';
+const SUBWAY_API_KEY = process.env.SUBWAY_API_KEY || '여기에_발급받은_인증키';
 const PORT = process.env.PORT || 4000;
 const ALLOW_ORIGIN = process.env.ALLOW_ORIGIN || '*';
 const CACHE_TTL_MS = parseInt(process.env.CACHE_TTL_MS, 10) || 8000;

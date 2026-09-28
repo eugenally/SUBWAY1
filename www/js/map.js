@@ -149,12 +149,23 @@ function updateZoomAdaptive() {
   if (labelsLayer) labelsLayer.setAttribute('font-size', LABEL_FONT_PX * upp);
   const showAll = zoom >= ZOOM_LABEL_ALL;
   const showTransfer = zoom >= ZOOM_LABEL_TRANSFER;
-  labelEls.forEach(({ el: label, cx, cy, isTransfer }) => {
-    const visible = showAll || (isTransfer && showTransfer);
+  const routeActive = svgEl.classList.contains('has-route');
+  // 경로 지정 시 라벨 3단계: 환승역(2)=크게, 정차역(1)=중간, 그 외(0)=작고 흐리게
+  const TIER_FONT_PX = [8, 10.5, 13.5];
+  labelEls.forEach(L => {
+    const { el: label, cx, cy, isTransfer } = L;
+    const tier = routeActive ? (L.routeTier || 0) : 0;
+    // 경로 정차/환승역 라벨은 줌과 무관하게 항상 표시, 그 외는 줌 규칙대로
+    const visible = (routeActive && tier > 0) || showAll || (isTransfer && showTransfer);
     label.style.display = visible ? '' : 'none';
     if (visible) {
       label.setAttribute('x', cx);
       label.setAttribute('y', cy - (DOT_R_TRANSFER_PX + LABEL_GAP_PX - 2) * upp);
+      if (routeActive) {
+        label.setAttribute('font-size', TIER_FONT_PX[tier] * upp);
+      } else {
+        label.removeAttribute('font-size'); // 그룹 기본 크기 사용
+      }
     }
   });
 
@@ -397,10 +408,10 @@ export function renderTrains(trains) {
     const p = projection.project(t.lat, t.lng);
     const color = lineColor(t.line);
     const g = el('g', { class: `train-marker-map${t.express ? ' express' : ''}` });
-    // 진행 방향 삼각형(상행/내선=0 위쪽, 하행/외선=1 아래쪽 살짝 기울임)으로 방향 암시
+    // 급행: 빨간 굵은 테두리로 강조, 일반: 흰 테두리로 배경 노선 위에서도 또렷하게
     const body = el('rect', {
       x: -TRAIN_R_PX, y: -TRAIN_R_PX * 0.7, width: TRAIN_R_PX * 2, height: TRAIN_R_PX * 1.4,
-      rx: 2.5, fill: color, stroke: t.express ? '#e5484d' : 'var(--bg)', 'stroke-width': t.express ? 1.8 : 1,
+      rx: 2.5, fill: color, stroke: t.express ? '#e5484d' : '#ffffff', 'stroke-width': t.express ? 2.4 : 1.3,
     });
     g.appendChild(body);
     const title = el('title');
@@ -423,6 +434,11 @@ function clearRouteHighlight() {
   stripeEls = [];
   document.querySelectorAll('.station-dot-map.route-start, .station-dot-map.route-end, .station-dot-map.route-transfer')
     .forEach(n => n.classList.remove('route-start', 'route-end', 'route-transfer'));
+  labelEls.forEach(L => {
+    L.routeTier = 0;
+    L.el.classList.remove('lbl-transfer', 'lbl-stop', 'lbl-off');
+    L.el.removeAttribute('font-size');
+  });
   svgEl?.classList.remove('has-route');
 }
 
@@ -472,6 +488,16 @@ export function highlightRoute(result, origin, dest) {
   for (let i = 1; i < edgesUsed.length; i++) {
     if (edgesUsed[i].line !== edgesUsed[i - 1].line) transferAt.add(path[i]);
   }
+
+  // 라벨 3단계 지정: 환승역=2(크게), 경로 정차역=1(중간), 그 외=0(작고 흐리게)
+  const stopSet = new Set(path);
+  labelEls.forEach(L => {
+    const name = L.el.textContent;
+    L.routeTier = transferAt.has(name) ? 2 : stopSet.has(name) ? 1 : 0;
+    L.el.classList.toggle('lbl-transfer', L.routeTier === 2);
+    L.el.classList.toggle('lbl-stop', L.routeTier === 1);
+    L.el.classList.toggle('lbl-off', L.routeTier === 0);
+  });
 
   path.forEach((name, i) => {
     const dotEl = svgEl.querySelector(`.station-dot-map[data-name="${CSS.escape(name)}"]`);

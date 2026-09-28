@@ -11,7 +11,14 @@
       "Bash(node --check subway-proxy-server.js)",
       "Bash(python -X utf8 build_geojson.py)",
       "Bash(python -X utf8 -c \"import json; d=json.load\\(open\\('geo/lines.geojson',encoding='utf-8'\\)\\); print\\('sample line feature:', json.dumps\\(d['features'][0]['properties'], ensure_ascii=False\\)\\)\")",
-      "Bash(python -X utf8 build_dist.py)"
+      "Bash(python -X utf8 build_dist.py)",
+      "PowerShell($sdk = \"$env:LOCALAPPDATA\\\\Android\\\\Sdk\"; & \"$sdk\\\\emulator\\\\emulator.exe\" -avd Medium_Phone -no-snapshot-save)",
+      "PowerShell(\"���� �Ϸ�\")",
+      "Bash(python -X utf8 make_app_icons.py)",
+      "Bash(git commit -q -m ' *)",
+      "Bash(git push *)",
+      "Bash(ls .github/PULL_REQUEST_TEMPLATE.md .github/pull_request_template.md)",
+      "Bash(gh pr create --base main --head feature/next-train-app --title '다음열차: 수도권 전역 경로탐색·실시간·안드로이드 앱 전환' --body ' *)"
     ]
   }
 }
